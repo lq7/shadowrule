@@ -4,10 +4,10 @@
  * Returns a structurally valid empty-ad JSON so the client skips ad display
  * without waiting or showing an error.
  *
- * Usage: referenced by adblock_mitm.module [Script].
- *        Import this file under Config -> Script with the same filename.
- *
- * Standalone usage (without the module), append to config:
+ * Usage: optional standalone script, NOT referenced by adblock_mitm.module.
+ *        Import this file under Config -> Script and append the [Script] entry below.
+ *        Remove the corresponding REJECT-DICT rules from the module first,
+ *        otherwise REJECT short-circuits the request before this script runs.
  *
  * [Script]
  * adblock_response = type=http-response,pattern=^https?://adse\.(wsa\.)?ximalaya\.com/,requires-body=1,max-size=0,script-path=adblock_response.js

@@ -6,14 +6,16 @@ Shadowrocket rules and modules.
 
 | File | Description |
 | --- | --- |
-| `adblock_mitm.module` | MITM module with `[MITM]`, `[Script]` and `[Rule]` sections |
-| `adblock_response.js` | Response rewriting script referenced by the module |
+| `adblock_mitm.module` | MITM module with `[MITM]` and `[Rule]` sections; self-contained, no script required |
+| `adblock_response.js` | Optional standalone `http-response` script for custom empty-ad JSON |
 
 ## Setup
 
-1. Shadowrocket -> **Config -> Script**, import `adblock_response.js` (keep the filename).
-2. Shadowrocket -> **Config -> Module -> +**, add `adblock_mitm.module`.
-3. Set **Global Routing** to `Config` and keep MITM enabled. The module appends its required hostnames via `[MITM] hostname = %APPEND% ...`.
-4. When importing the module from a remote URL, change `script-path` to `https://raw.githubusercontent.com/lq7/shadowrule/main/adblock_response.js` so the script is fetched automatically.
+1. Shadowrocket -> **Config -> Module -> +**, add `adblock_mitm.module` (local file or remote URL).
+2. Set **Global Routing** to `Config` and keep MITM enabled. The module appends its required hostnames via `[MITM] hostname = %APPEND% ...`.
 
 The module contains no `FINAL` and does not override your existing routing.
+
+## Optional script
+
+`adblock_response.js` is **not** referenced by the module. Rule-based `REJECT-DICT` returns `200 + {}`, which is sufficient for most clients. If a client needs a response with explicit fields (e.g. `{"ret":0,"data":[]}`), import the script under **Config -> Script** and add a matching `[Script]` entry to your config, then remove the corresponding `REJECT-DICT` rules from the module to avoid short-circuiting the script.
