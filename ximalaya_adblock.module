@@ -1,0 +1,43 @@
+#!name=喜马拉雅去广告 (Ximalaya AdBlock)
+#!desc=基于 iOS ProxyPin 实抓 692 条流量整理的喜马拉雅开屏/首页广告过滤规则，覆盖喜马拉雅广告服务、广点通、穿山甲、京东广告 SDK
+#!author=WorkBuddy
+#!homepage=https://github.com/GMOogway/shadowrocket-rules
+
+# ============================================================
+# 使用方法：Shadowrocket -> 配置 -> 模块 -> 右上角 + -> 本地文件 / 粘贴文本
+# 需将 Home -> Global Routing 设为 Config；无需开启 MITM 即可生效
+# 模块规则优先级高于配置文件中的规则，本模块不含 FINAL，不影响原有分流
+# ============================================================
+
+[Rule]
+# ---------- 一、喜马拉雅自有广告服务（开屏 loading_v2 / 首页 adx/ad / 弹窗 / 上报） ----------
+DOMAIN-SUFFIX,adse.ximalaya.com,REJECT
+DOMAIN-SUFFIX,adse.wsa.ximalaya.com,REJECT
+DOMAIN-SUFFIX,adbehavior.ximalaya.com,REJECT
+DOMAIN-SUFFIX,adbehavior.wsa.ximalaya.com,REJECT
+
+# ---------- 二、腾讯广告 / 广点通（开屏竞价、首页信息流、曝光点击监测、素材 CDN） ----------
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,tmeadkg.y.qq.com,REJECT
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,p.l.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkreport.e.qq.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+
+# ---------- 三、穿山甲 / 字节跳动广告 ----------
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN,lf-cdn-tos.bytescm.com,REJECT
+
+# ---------- 四、京东广告 SDK ----------
+DOMAIN,dsp-x.jd.com,REJECT
+DOMAIN,janapi.jd.com,REJECT
+DOMAIN,xlog.jd.com,REJECT
+
+# ---------- 五、主域名下的广告路径（以下 URL-REGEX 需开启 MITM 才生效，未开启时自动跳过） ----------
+URL-REGEX,^https?://mobile\.ximalaya\.com/firework-callback/v2/ad/popup,REJECT-ARRAY
