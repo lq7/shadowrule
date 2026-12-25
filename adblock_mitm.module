@@ -1,0 +1,56 @@
+#!name=AdBlock MITM
+#!desc=MITM module with response rewriting
+
+# ============================================================
+# Import: Shadowrocket -> Config -> Module -> + -> Local File / Paste
+# Requires: Home -> Global Routing = Config, MITM enabled
+#           Import adblock_response.js under Config -> Script with the same filename
+#           For remote import, set script-path to:
+#           https://raw.githubusercontent.com/lq7/shadowrule/main/adblock_response.js
+# Note: No FINAL. Module rules take precedence over config rules.
+#       REJECT in [Rule] short-circuits requests before http-response scripts run,
+#       so the ad APIs are handled by [Script] instead of [Rule].
+# ============================================================
+
+[MITM]
+hostname = %APPEND% adse.ximalaya.com,adse.wsa.ximalaya.com,adbehavior.ximalaya.com,adbehavior.wsa.ximalaya.com,mobile.ximalaya.com,tmeadkg.y.qq.com,*.gdt.qq.com
+
+[Script]
+adblock_response = type=http-response,pattern=^https?://adse\.(wsa\.)?ximalaya\.com/,requires-body=1,max-size=0,script-path=adblock_response.js
+
+[Rule]
+# ---------- 1. Ad APIs handled by the script above; keep direct for reachability ----------
+DOMAIN-SUFFIX,adse.ximalaya.com,DIRECT
+DOMAIN-SUFFIX,adse.wsa.ximalaya.com,DIRECT
+
+# ---------- 2. Ad paths on the main host ----------
+URL-REGEX,^https?://mobile\.ximalaya\.com/firework-callback/v2/ad/popup,REJECT-ARRAY
+
+# ---------- 3. Behavior reporting ----------
+DOMAIN-SUFFIX,adbehavior.ximalaya.com,REJECT-200
+DOMAIN-SUFFIX,adbehavior.wsa.ximalaya.com,REJECT-200
+
+# ---------- 4. First ad network ----------
+URL-REGEX,^https?://tmeadkg\.y\.qq\.com/maproxy/,REJECT-DICT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT-200
+DOMAIN,p.l.qq.com,REJECT-200
+DOMAIN,sdk.e.qq.com,REJECT-200
+DOMAIN,sdkreport.e.qq.com,REJECT-200
+DOMAIN,tmead.y.qq.com,REJECT-200
+DOMAIN,ad.tencentmusic.com,REJECT-200
+DOMAIN,pgdt.gtimg.cn,REJECT-IMG
+DOMAIN,adsmind.gdtimg.com,REJECT-IMG
+
+# ---------- 5. Second ad network ----------
+URL-REGEX,^https?://api-access\.pangolin-sdk-toutiao(-b)?\.com/api/ad/union/sdk/get_ads/,REJECT-DICT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT-200
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT-200
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT-200
+DOMAIN,lf-cdn-tos.bytescm.com,REJECT-IMG
+
+# ---------- 6. Third ad SDK ----------
+URL-REGEX,^https?://dsp-x\.jd\.com/adx/sdk,REJECT-DICT
+DOMAIN,dsp-x.jd.com,REJECT-200
+DOMAIN,janapi.jd.com,REJECT-200
+DOMAIN,xlog.jd.com,REJECT-200
