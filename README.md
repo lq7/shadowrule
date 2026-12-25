@@ -6,16 +6,18 @@ Shadowrocket rules and modules.
 
 | File | Description |
 | --- | --- |
-| `adblock_mitm.module` | MITM module with `[MITM]` and `[Rule]` sections; self-contained, no script required |
-| `adblock_response.js` | Optional standalone `http-response` script for custom empty-ad JSON |
+| `adblock_mitm.module` | MITM module with `[MITM]`, `[Script]` and `[Rule]` sections |
+| `adblock_response.js` | Response rewriting script referenced by the module via remote URL |
 
 ## Setup
 
 1. Shadowrocket -> **Config -> Module -> +**, add `adblock_mitm.module` (local file or remote URL).
 2. Set **Global Routing** to `Config` and keep MITM enabled. The module appends its required hostnames via `[MITM] hostname = %APPEND% ...`.
+3. The `[Script]` entry loads `adblock_response.js` from the remote URL automatically; verify it shows a green checkmark under **Config -> Script URL**. If remote script loading is unavailable, import `adblock_response.js` locally under **Config -> Script** and change `script-path` to `adblock_response.js`.
 
 The module contains no `FINAL` and does not override your existing routing.
 
-## Optional script
+## How it works
 
-`adblock_response.js` is **not** referenced by the module. Rule-based `REJECT-DICT` returns `200 + {}`, which is sufficient for most clients. If a client needs a response with explicit fields (e.g. `{"ret":0,"data":[]}`), import the script under **Config -> Script** and add a matching `[Script]` entry to your config, then remove the corresponding `REJECT-DICT` rules from the module to avoid short-circuiting the script.
+- Ad API endpoints are routed `DIRECT` so the `http-response` script can replace their bodies with a structurally valid empty-ad JSON (`{"ret":0,"data":[]}` / `{"ret":0,"slotAds":[]}`). This avoids the 1–2s wait and fallback to cached ads that a bare `REJECT-DICT` (`{}`) can cause.
+- Reporting, bidding and creative CDN endpoints are blocked with `REJECT-200` / `REJECT-DICT` / `REJECT-IMG`.

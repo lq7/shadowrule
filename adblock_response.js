@@ -1,23 +1,18 @@
 /*
  * Adblock response rewriting script (MITM)
  *
- * Returns a structurally valid empty-ad JSON so the client skips ad display
- * without waiting or showing an error.
+ * Returns a structurally valid empty-ad JSON so the client treats the
+ * response as "no ad available" instead of "API error" (no wait, no fallback
+ * to preloaded or cached ads).
  *
- * Usage: optional standalone script, NOT referenced by adblock_mitm.module.
- *        Import this file under Config -> Script and append the [Script] entry below.
- *        Remove the corresponding REJECT-DICT rules from the module first,
- *        otherwise REJECT short-circuits the request before this script runs.
- *
- * [Script]
- * adblock_response = type=http-response,pattern=^https?://adse\.(wsa\.)?ximalaya\.com/,requires-body=1,max-size=0,script-path=adblock_response.js
- *
- * [MITM]
- * hostname = %APPEND% adse.ximalaya.com,adse.wsa.ximalaya.com
+ * Referenced by adblock_mitm.module [Script] via remote URL.
  */
 
 (function () {
-  var url = $request.url || '';
+  var scope = (typeof window !== 'undefined') ? window : this;
+  var req = scope.$request || (typeof $request !== 'undefined' ? $request : null);
+  var done = scope.$done || (typeof $done !== 'undefined' ? $done : null);
+  var url = (req && req.url) || '';
   var body;
 
   if (/\/ting\/loading/.test(url)) {
@@ -28,12 +23,9 @@
     body = '{"ret":0,"msg":null,"responseId":0,"data":[],"slotAds":[]}';
   }
 
-  // Override headers to drop Content-Encoding (gzip) from the original response
-  $done({
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=UTF-8'
-    },
-    body: body
-  });
+  // Return only body: let the runtime keep/generate valid headers.
+  // Returning {} would be interpreted as an empty response body.
+  if (done) {
+    done({ body: body });
+  }
 })();

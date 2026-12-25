@@ -1,28 +1,35 @@
 #!name=AdBlock MITM
-#!desc=MITM module with rule-based ad blocking
+#!desc=MITM module with response rewriting
 
 # ============================================================
 # Import: Shadowrocket -> Config -> Module -> + -> Local File / Remote URL
 # Requires: Home -> Global Routing = Config, MITM enabled
+#           Script is loaded automatically from the remote URL below
+#           (check Config -> Script URL shows a green checkmark)
 # Note: No FINAL. Module rules take precedence over config rules.
-#       All ad endpoints are blocked by REJECT-* rules directly;
-#       no external script needs to be imported.
+#       REJECT in [Rule] short-circuits requests before http-response scripts run,
+#       so ad APIs are routed DIRECT and handled by [Script].
 # ============================================================
 
 [MITM]
 hostname = %APPEND% adse.ximalaya.com,adse.wsa.ximalaya.com,adbehavior.ximalaya.com,adbehavior.wsa.ximalaya.com,mobile.ximalaya.com,tmeadkg.y.qq.com,*.gdt.qq.com
 
+[Script]
+adblock_response = type=http-response,pattern=^https?://adse\.(wsa\.)?ximalaya\.com/,requires-body=1,max-size=-1,script-path=https://raw.githubusercontent.com/lq7/shadowrule/main/adblock_response.js
+
 [Rule]
-# ---------- 1. Ad APIs (empty JSON response, no connection error) ----------
-DOMAIN-SUFFIX,adse.ximalaya.com,REJECT-DICT
-DOMAIN-SUFFIX,adse.wsa.ximalaya.com,REJECT-DICT
+# ---------- 1. Ad APIs handled by the script above; keep direct for reachability ----------
+DOMAIN-SUFFIX,adse.ximalaya.com,DIRECT
+DOMAIN-SUFFIX,adse.wsa.ximalaya.com,DIRECT
+
+# ---------- 2. Ad paths on the main host ----------
 URL-REGEX,^https?://mobile\.ximalaya\.com/firework-callback/v2/ad/popup,REJECT-ARRAY
 
-# ---------- 2. Behavior reporting ----------
+# ---------- 3. Behavior reporting ----------
 DOMAIN-SUFFIX,adbehavior.ximalaya.com,REJECT-200
 DOMAIN-SUFFIX,adbehavior.wsa.ximalaya.com,REJECT-200
 
-# ---------- 3. First ad network ----------
+# ---------- 4. First ad network ----------
 DOMAIN,tmeadkg.y.qq.com,REJECT-DICT
 DOMAIN-SUFFIX,gdt.qq.com,REJECT-200
 DOMAIN,p.l.qq.com,REJECT-200
@@ -35,7 +42,7 @@ DOMAIN,ad.tencentmusic.com,REJECT-200
 DOMAIN,pgdt.gtimg.cn,REJECT-IMG
 DOMAIN,adsmind.gdtimg.com,REJECT-IMG
 
-# ---------- 4. Second ad network ----------
+# ---------- 5. Second ad network ----------
 DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao.com,REJECT-DICT
 DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao-b.com,REJECT-DICT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT-200
@@ -44,7 +51,7 @@ DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT-200
 DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT-200
 DOMAIN,lf-cdn-tos.bytescm.com,REJECT-IMG
 
-# ---------- 5. Third ad SDK ----------
+# ---------- 6. Third ad SDK ----------
 DOMAIN,dsp-x.jd.com,REJECT-DICT
 DOMAIN,janapi.jd.com,REJECT-200
 DOMAIN,xlog.jd.com,REJECT-200
