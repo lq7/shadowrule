@@ -1,0 +1,34 @@
+#!name=Feed AdBlock
+#!desc=Block in-feed ad creatives, component assets and telemetry
+
+# ============================================================
+# Import: Shadowrocket -> Config -> Module -> + -> Local File / Remote URL
+# Requires: Home -> Global Routing = Config
+#           MITM enabled (URL-REGEX rules below need decrypted HTTPS)
+# Note: No FINAL. Module rules take precedence over config rules.
+#       Domain-level REJECT rules work without MITM; only the
+#       URL-REGEX rules depend on [MITM] hostname below.
+# ============================================================
+
+[MITM]
+hostname = %APPEND% wxa.wxs.qq.com,mp.weixin.qq.com
+
+[Rule]
+# ---------- 1. Ad creative CDNs (domain-level, no MITM needed) ----------
+# Video creatives: Range/206 .mp4 with posid
+DOMAIN,wxsmw.wxs.qq.com,REJECT-200
+# Image creatives: png/jpeg/avif with posid or reserved asset paths
+DOMAIN,wximg.wxs.qq.com,REJECT-IMG
+
+# ---------- 2. Ad network / measurement (domain-level) ----------
+# Covers ipv4.gdt.qq.com and other GDT subdomains
+DOMAIN-SUFFIX,gdt.qq.com,REJECT-200
+
+# ---------- 3. Ad component templates & UI (URL-REGEX, requires MITM) ----------
+URL-REGEX,^https?://wxa\.wxs\.qq\.com/wxad-design/,REJECT-IMG
+URL-REGEX,^https?://wxa\.wxs\.qq\.com/images/wxad/,REJECT-IMG
+URL-REGEX,^https?://wxa\.wxs\.qq\.com/tmpl/qj/,REJECT-200
+URL-REGEX,^https?://wxa\.wxs\.qq\.com/images/factory/comment/dest-hint/,REJECT-IMG
+
+# ---------- 4. Widget telemetry (URL-REGEX, requires MITM) ----------
+URL-REGEX,^https?://mp\.weixin\.qq\.com/tp/datareport/report,REJECT-200
